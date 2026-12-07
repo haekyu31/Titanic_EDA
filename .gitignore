@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+*_predictions.csv
+.DS_Store
+Thumbs.db
