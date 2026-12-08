@@ -27,12 +27,29 @@
 
 예측에 가장 크게 기여한 피처는 호칭 Mr 여부, 성별, 운임, 객실 등급, 나이 순입니다(랜덤 포레스트 중요도 기준). 자세한 수치는 [reports/model_results.json](reports/model_results.json)에 있습니다.
 
+## 탐색적 분석 (EDA)
+
+6개 가설을 세워 검증했습니다. `python src/eda.py`로 다시 실행할 수 있습니다.
+
+| 가설 | 판정 | 핵심 근거 | 차트 |
+|---|---|---|---|
+| H1 여성의 생존율이 더 높다 | ✅ | 여성 74.2% vs 남성 18.9% | [h1_sex](data/eda_charts/h1_sex.png) |
+| H2 상위 등급일수록 생존율이 높다 (성별 통제) | ✅ | 여성 96.8%→50.0%, 남성 36.9%→13.5% (1→3등급) | [h2_class_by_sex](data/eda_charts/h2_class_by_sex.png) |
+| H3 어린이가 우선 구조됐다 | △ | 남자아이 56.8% vs 성인 남성 17.3%, 여자아이는 성인 여성보다 낮음 | [h3_age](data/eda_charts/h3_age.png) |
+| H4 소가족이 유리했다 | ✅/△ | 대가족(5+) 16.1%로 불리, 소가족 이점은 남성에서만 | [h4_family](data/eda_charts/h4_family.png) |
+| H5 셰르부르 승선객이 더 많이 살았다 | △ | 55.4%지만 등급·성별 구성만으로 49.1% 기대 | [h5_embarked](data/eda_charts/h5_embarked.png) |
+| H6 같은 등급 안에서도 운임이 높을수록 더 살았다 | ❌ | 1인당 운임으로 보면 세 등급 모두 유의하지 않음 | [h6_fare_within_class](data/eda_charts/h6_fare_within_class.png) |
+
+추가로, 나이 결측(19.9%)은 무작위가 아니며(결측자 생존율 29.4%, 대부분 3등급) 운임(Fare)은 1인 요금이 아니라 티켓 1장(일행 전체)의 합계라는 점을 확인했습니다. 호칭·갑판별 생존율은 [x_title_deck](data/eda_charts/x_title_deck.png), 결측 현황은 [q_missing](data/eda_charts/q_missing.png)에 있습니다.
+
 ## 폴더 구조
 
 ```
 ├── data/
-│   └── titanic_train.csv       학습 데이터 (891명, 12개 열)
+│   ├── titanic_train.csv       학습 데이터 (891명, 12개 열)
+│   └── eda_charts/             EDA 차트 (src/eda.py가 생성)
 ├── src/
+│   ├── eda.py                  6단계 EDA: 품질 진단, 파생변수, 가설 검증, 차트 저장
 │   ├── train.py                피처 엔지니어링, 모델 비교, 최종 모델 저장
 │   └── predict.py              저장된 모델로 새 데이터 예측
 ├── models/
